@@ -1,0 +1,8 @@
+blank_issues_enabled: false
+contact_links:
+  - name: Project README
+    url: https://github.com/eduardofreitasf/Endless#readme
+    about: Build instructions, design philosophy, and development commands.
+  - name: Literate Report Guide
+    url: https://github.com/eduardofreitasf/Endless/blob/main/docs/README.md
+    about: How the lhs2TeX report is structured and built.
