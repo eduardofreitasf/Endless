@@ -21,3 +21,23 @@ cabal.project.local
 cabal.project.local~
 .HTF/
 .ghc.environment.*
+
+# custom
+tmp
+
+# docs (LaTeX / lhs2TeX build artifacts)
+docs/*.aux
+docs/*.bbl
+docs/*.blg
+docs/*.fdb_latexmk
+docs/*.fls
+docs/*.idx
+docs/*.ilg
+docs/*.ind
+docs/*.log
+docs/*.out
+docs/*.ptb
+docs/*.toc
+docs/report.tex
+docs/report.pdf
+endless-haddock.tar.gz
