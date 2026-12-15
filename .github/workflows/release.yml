@@ -1,0 +1,74 @@
+name: Release
+
+on:
+  push:
+    branches: [main]
+
+permissions:
+  contents: write
+  pull-requests: write
+
+jobs:
+  release-please:
+    name: Release Please
+    runs-on: ubuntu-latest
+    outputs:
+      release_created: ${{ steps.release.outputs.release_created }}
+      tag_name: ${{ steps.release.outputs.tag_name }}
+    steps:
+      - name: Run release-please
+        id: release
+        uses: googleapis/release-please-action@v4
+        with:
+          config-file: release-please-config.json
+          manifest-file: .release-please-manifest.json
+
+  attach-artifacts:
+    name: Build & Attach PDF + Haddock
+    needs: release-please
+    if: ${{ needs.release-please.outputs.release_created == 'true' }}
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout release tag
+        uses: actions/checkout@v4
+        with:
+          ref: ${{ needs.release-please.outputs.tag_name }}
+
+      - name: Setup Haskell
+        uses: haskell-actions/setup@v2
+        with:
+          ghc-version: "9.6.7"
+          cabal-version: "3.10.3.0"
+
+      - name: Install TeX Live packages
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends \
+            texlive-latex-base \
+            texlive-latex-extra \
+            texlive-latex-recommended \
+            texlive-pictures \
+            texlive-science \
+            texlive-fonts-recommended
+
+      - name: Build Haddock documentation
+        run: |
+          cabal update
+          cabal haddock --haddock-for-hackage
+          HADDOCK_DIR=$(find dist-newstyle -type d -path "*/doc/html/Endless" | head -n 1)
+          tar -czf endless-haddock.tar.gz -C "$HADDOCK_DIR" .
+
+      - name: Install lhs2TeX and build report PDF
+        run: |
+          cabal install lhs2tex --install-method=copy --overwrite-policy=always
+          export PATH="$HOME/.cabal/bin:$PATH"
+          make -C docs
+
+      - name: Upload assets to GitHub Release
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          gh release upload "${{ needs.release-please.outputs.tag_name }}" \
+            docs/report.pdf \
+            endless-haddock.tar.gz \
+            --clobber

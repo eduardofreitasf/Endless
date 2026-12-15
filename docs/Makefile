@@ -1,14 +1,14 @@
 # Build the literate-Haskell report.
 #
 # Layout assumed:
-#   project/
-#     haskell-lib/   <- your library's .hs modules
-#     report/        <- this folder
+#   Endless/
+#     lib/    <- library .hs modules
+#     docs/   <- this folder
 #
 # Adjust LIBDIR below if your library folder is named/located differently.
 
 MAIN   = report
-LIBDIR = ../haskell-lib
+LIBDIR = ../lib
 
 .PHONY: all clean check
 

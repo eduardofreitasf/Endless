@@ -1,6 +1,6 @@
 SRCS = $(shell find lib test -name "*.hs")
 
-.PHONY: format lint build test haddock haddock-open repl
+.PHONY: format lint build test check haddock haddock-open repl repl-test docs docs-check clean
 
 format:
 	fourmolu --mode inplace $(SRCS)
@@ -14,6 +14,8 @@ build:
 test:
 	cabal test
 
+check: lint build test
+
 haddock:
 	cabal haddock
 
@@ -25,3 +27,13 @@ repl:
 
 repl-test:
 	cabal repl test:endless-test
+
+docs:
+	$(MAKE) -C docs
+
+docs-check:
+	$(MAKE) -C docs check
+
+clean:
+	cabal clean
+	$(MAKE) -C docs clean
