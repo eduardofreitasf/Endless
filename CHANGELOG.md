@@ -6,6 +6,33 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html)
 and Conventional Commits.
 
+## [0.1.1](https://github.com/eduardofreitasf/Endless/compare/Endless-v0.1.0...Endless-v0.1.1) (2026-12-15)
+
+
+### Features
+
+* add Nat module to cabal config ([033d762](https://github.com/eduardofreitasf/Endless/commit/033d7626dae17e5673578ff00d6cb81edfc6bcfd))
+* first draft of binary tree module ([f99c648](https://github.com/eduardofreitasf/Endless/commit/f99c648abebf3562c5a8ae92090e7be0bcdf86a5))
+* formatting configs and Makefile for automatization ([d32c746](https://github.com/eduardofreitasf/Endless/commit/d32c746a43dbcbae58cd1772295ecd0fcbc755fc))
+* leaf tree base operators ([693a761](https://github.com/eduardofreitasf/Endless/commit/693a7616aadab01eeeda2a7cd0041f2045254a2c))
+* List data type module ([ccedf7a](https://github.com/eduardofreitasf/Endless/commit/ccedf7a1544fb0ea8440c3f4c97b931db55f2c66))
+* List test suite ([64de0aa](https://github.com/eduardofreitasf/Endless/commit/64de0aa1ac89acd53fbb43e5ec65823379759284))
+* **list:** implement insertionSort, mergeSort, and dropList ([88205a0](https://github.com/eduardofreitasf/Endless/commit/88205a0104bd6e8812b01cc655459217c683cde7))
+* **LTree:** add other functions and documentation ([0756216](https://github.com/eduardofreitasf/Endless/commit/075621659cb1f693707ffc43f0f293b4fdbd8c5e))
+* Natural Numbers data type module ([63f4561](https://github.com/eduardofreitasf/Endless/commit/63f4561f487222f0b81b58db094127047f2f93c2))
+* Natural Numbers test suite ([8d4d233](https://github.com/eduardofreitasf/Endless/commit/8d4d233a6e2545d145afd647aa1e3b8c2f2b070e))
+* start of utility module ([59266e7](https://github.com/eduardofreitasf/Endless/commit/59266e7201779902c1b7eee5d3906f32c33279ff))
+* tests for Algebra module ([e7e345c](https://github.com/eduardofreitasf/Endless/commit/e7e345c09dbdd2296dd878c023eca2fa65acb255))
+* tests for Maybe module ([6105c7c](https://github.com/eduardofreitasf/Endless/commit/6105c7c54a1411d1bd343027839048bf641e884d))
+
+
+### Bug Fixes
+
+* docs gitignore rules ([6954d76](https://github.com/eduardofreitasf/Endless/commit/6954d7635ed69172579fddb78544e2acbb4730b9))
+* **docs:** point LIBDIR to ../lib in docs/Makefile ([289a50f](https://github.com/eduardofreitasf/Endless/commit/289a50f83bae0b07f597a500f480ad22685d82f0))
+* rename cabal config ([ea4aa1f](https://github.com/eduardofreitasf/Endless/commit/ea4aa1f49fc93b102c862c0f78652b3d6c5c3445))
+* specify function imports in Maybe module ([0b51b82](https://github.com/eduardofreitasf/Endless/commit/0b51b8261c7b14cc226826b111d3c5ad5180be21))
+
 ## [0.1.0] - 2026-01-01
 
 ### Added
