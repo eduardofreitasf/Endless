@@ -2,75 +2,98 @@ name: CI
 
 on:
   push:
-    branches: [ main ]
-    paths:
-      - 'lib/**'
-      - 'test/**'
-      - 'endless.cabal'
-      - 'fourmolu.yaml'
-      - '.github/workflows/**'
+    branches: [main]
   pull_request:
-    branches: [ main ]
-    paths:
-      - 'lib/**'
-      - 'test/**'
-      - 'endless.cabal'
-      - 'fourmolu.yaml'
-      - '.github/workflows/**'
-  workflow_dispatch:
+    branches: [main]
 
-concurrency:
-  group: ${{ github.workflow }}-${{ github.ref }}
-  cancel-in-progress: true
+permissions:
+  contents: read
 
 jobs:
-  lint:
-    name: Code Formatting (Fourmolu)
+  haskell:
+    name: Build, Test, Lint & Haddock
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
+      - name: Checkout
+        uses: actions/checkout@v4
 
-      - name: Run Fourmolu
-        uses: fourmolu/fourmolu-action@v10
-        with:
-          options: "-m check"
-          pattern: |
-            lib/**/*.hs
-            test/**/*.hs
-
-  test:
-    name: Build & Test (GHC ${{ matrix.ghc }})
-    runs-on: ubuntu-latest
-    strategy:
-      matrix:
-        ghc: ['9.6.7']
-        cabal: ['3.10']
-
-    steps:
-      - uses: actions/checkout@v4
-
-      - name: Set up GHC and Cabal
+      - name: Setup Haskell
         uses: haskell-actions/setup@v2
         with:
-          ghc-version: ${{ matrix.ghc }}
-          cabal-version: ${{ matrix.cabal }}
-          cabal-update: true
+          ghc-version: "9.6.7"
+          cabal-version: "3.10.3.0"
 
-      - name: Restore cache
+      - name: Cache Cabal store
         uses: actions/cache@v4
         with:
           path: |
             ~/.cabal/store
             dist-newstyle
-          key: ${{ runner.os }}-ghc-${{ matrix.ghc }}-cabal-${{ hashFiles('**/*.cabal') }}
+          key: ${{ runner.os }}-ghc-9.6.7-${{ hashFiles('endless.cabal') }}
           restore-keys: |
-            ${{ runner.os }}-ghc-${{ matrix.ghc }}-
+            ${{ runner.os }}-ghc-9.6.7-
 
-      - name: Build Library & Tests
-        run: cabal build --enable-tests all
+      - name: Update Cabal index
+        run: cabal update
 
-      - name: Run Tests
-        run: cabal test --test-show-details=direct
+      - name: Build
+        run: cabal build all
 
-      - name: Check Haddock Documentation
-        run: cabal haddock --haddock-all
+      - name: Test
+        run: cabal test all --test-show-details=direct
+
+      - name: Haddock
+        run: cabal haddock
+
+      - name: Install fourmolu
+        run: |
+          if ! command -v fourmolu >/dev/null 2>&1; then
+            cabal install fourmolu --install-method=copy --overwrite-policy=always
+          fi
+          echo "$HOME/.cabal/bin" >> "$GITHUB_PATH"
+
+      - name: Lint formatting
+        run: fourmolu --mode check $(find lib test -name "*.hs")
+
+  docs:
+    name: Literate Report (lhs2TeX + PDF)
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Setup Haskell
+        uses: haskell-actions/setup@v2
+        with:
+          ghc-version: "9.6.7"
+          cabal-version: "3.10.3.0"
+
+      - name: Install TeX Live packages
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends \
+            texlive-latex-base \
+            texlive-latex-extra \
+            texlive-latex-recommended \
+            texlive-pictures \
+            texlive-science \
+            texlive-fonts-recommended
+
+      - name: Cache lhs2TeX
+        uses: actions/cache@v4
+        with:
+          path: |
+            ~/.cabal/bin/lhs2TeX
+            ~/.cabal/store
+          key: ${{ runner.os }}-lhs2tex-ghc-9.6.7
+
+      - name: Install lhs2TeX
+        run: |
+          if ! command -v lhs2TeX >/dev/null 2>&1; then
+            cabal update
+            cabal install lhs2tex --install-method=copy --overwrite-policy=always
+          fi
+          echo "$HOME/.cabal/bin" >> "$GITHUB_PATH"
+
+      - name: Build report PDF
+        run: make -C docs
