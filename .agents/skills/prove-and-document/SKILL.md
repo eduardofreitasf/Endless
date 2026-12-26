@@ -1,32 +1,32 @@
 ---
 name: prove-and-document
-description: Derive equational proofs for algorithms in lib/ and document them in docs/sections/ with commutative diagrams, calculation blocks, and BibTeX citations.
+description: Derive equational proofs and visual diagrams for algorithms in lib/Endless/ and document them in docs/sections/ using Zero-Drift Coupling and primary BibTeX citations.
 ---
 
 # Prove and Document an Algorithm
 
-Use this skill when writing or updating the formal proof and literate report section for an algorithm in `lib/`.
+Use this skill when writing or updating the formal proof, visual diagrams, and literate report section for an algorithm in `lib/Endless/`.
 
 ## Steps
 
 1. **Read the target implementation**:
-   - Inspect the algorithm in `lib/<Module>.hs` and its tests in `test/<Module>Spec.hs`.
-   - Identify the specification, base functor / recursion scheme (`cata`, `ana`, `hylo`, `Fix`, or monad), and any totality/termination preconditions.
+   - Inspect the algorithm in `lib/Endless/...` and its tests in `test/<Module>Spec.hs`.
+   - Identify the specification, base functor / recursion scheme (`cata`, `ana`, `hylo`, `cataM`, `Fix`), and totality/termination preconditions.
 
-2. **Derive the equational proof**:
-   - Treat foundational laws (universal properties, cancellation, reflection, fusion, absorption, banana-split, functor/monad laws) as established axioms — do not re-derive them.
-   - Construct a complete vertical calculation from specification to point-free implementation, citing the exact law at every step.
-   - Explicitly discharge every side-condition (e.g., the fusion condition $f \cdot \alpha = \beta \cdot F f$).
+2. **Derivation-First Checkpoint**:
+   - Treat foundational Algebra of Programming and Kleisli laws as established axioms — do not re-derive them.
+   - Present the specification, vertical equational derivation sketch (explicitly discharging every fusion/absorption side-condition), planned TikZ + `xymatrix` diagrams, and primary citations for user approval before editing `docs/`.
 
-3. **Write or update `docs/sections/<NN>-<module>.lhs`**:
-   - Add a `\Topic{<Algorithm Name>}` section containing:
-     1. Commutative diagram in `xymatrix` (use `@@` for literal `@`).
-     2. `\begin{property}` stating the specification or invariant and any totality/termination assumptions.
-     3. `\begin{calculation}` with `\jstep{=}{law}` steps and `\qedstep`.
-     4. `\begin{code}` matching the GHC-typechecked implementation in `lib/`.
-     5. `\begin{unittest}` with representative GHCi examples.
-   - Cite any external theorems or papers using `\cite{...}` and ensure the entry exists in `docs/report.bib`.
-   - Ensure `docs/report.lhs` includes the section file and `docs/ap-format.fmt` formats any new symbols.
+3. **Write or update `docs/sections/<NN>-<module>.lhs` (Zero-Drift Coupling)**:
+   - Import `Endless.Algebra` and the target `Endless.*` module(s) in the hidden header (`%if False \begin{code} ... \end{code} %endif`) — never duplicate drifting copies of `lib/` implementations.
+   - Inside `\Topic{<Algorithm Name>}`, provide:
+     1. TikZ intuition/dataflow/virtual-tree diagram where it clarifies the algorithm.
+     2. Categorical `xymatrix` diagram (escape `@` as `@@` for `lhs2TeX`) showing the functor and virtual intermediate structure or Kleisli square.
+     3. `\begin{property}` stating the specification and totality/termination preconditions.
+     4. `\begin{calculation}` with `\jstep{=}{law}` steps and `\qedstep`.
+     5. GHC-typechecked `\begin{code}` usage/equivalence check referencing `Endless.*` + `\begin{unittest}` with representative GHCi evaluations.
+   - Cite published primary literature with `\cite{...}` backed by `docs/report.bib` (never cite draft notes such as `pdbc.pdf`).
+   - Ensure `docs/report.lhs` includes the section under the right Part and `docs/ap-format.fmt` / `docs/ap-symbols.sty` define any new notation.
 
 4. **Verify**:
-   - Run `make docs-check` (and `make docs` if TeX Live is installed) to confirm the literate Haskell type-checks and compiles cleanly.
+   - Run `make docs-check` (and `make docs` if `lhs2TeX` + TeX Live are installed locally) to confirm all literate sections type-check against `../lib` and compile cleanly.
