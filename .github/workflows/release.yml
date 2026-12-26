@@ -72,3 +72,10 @@ jobs:
             docs/report.pdf \
             endless-haddock.tar.gz \
             --clobber
+
+      - name: Mark pre-1.0 releases as prerelease
+        if: startsWith(needs.release-please.outputs.tag_name, 'v0.')
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          gh release edit "${{ needs.release-please.outputs.tag_name }}" --prerelease
