@@ -24,6 +24,7 @@ cabal.project.local~
 
 # custom
 tmp
+pdbc.pdf
 
 # docs (LaTeX / lhs2TeX build artifacts)
 docs/*.aux
@@ -34,6 +35,7 @@ docs/*.fls
 docs/*.idx
 docs/*.ilg
 docs/*.ind
+docs/*.listing
 docs/*.log
 docs/*.out
 docs/*.ptb
