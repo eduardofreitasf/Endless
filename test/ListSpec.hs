@@ -2,10 +2,15 @@
 
 module ListSpec (tests) where
 
+import Data.List (sort)
 import List
+import Numeric.Natural (Natural)
 import Test.Tasty
 import Test.Tasty.HUnit
 import Test.Tasty.QuickCheck
+
+toNat :: NonNegative Int -> Natural
+toNat (NonNegative n) = fromIntegral n
 
 tests :: TestTree
 tests =
@@ -52,8 +57,14 @@ tests =
             foldlList (+) 0 [1, 2, 3 :: Int] @?= 6
         , testCase "foldlList empty" $
             foldlList (+) 0 ([] :: [Int]) @?= 0
+        , testCase "foldlList non-commutative subtraction" $
+            foldlList (-) (0 :: Int) [1, 2, 3] @?= -6
         , testProperty "foldlList (+) 0 == sum" $ \(xs :: [Int]) ->
             foldlList (+) 0 xs == sum xs
+        , testProperty "foldlList (flip (:)) [] == reverse" $ \(xs :: [Int]) ->
+            foldlList (flip (:)) [] xs == reverse xs
+        , testProperty "foldlList == foldl" $ \(Fn f :: Fun (Int, Int) Int) (z :: Int) (xs :: [Int]) ->
+            foldlList (curry f) z xs == foldl (curry f) z xs
         ]
     , testGroup
         "lenList"
@@ -109,8 +120,8 @@ tests =
             takeList 10 [1, 2 :: Int] @?= [1, 2]
         , testCase "takeList empty list" $
             takeList 5 ([] :: [Int]) @?= []
-        , testProperty "takeList n == take n" $ \(NonNegative n) (xs :: [Int]) ->
-            takeList n xs == take n xs
+        , testProperty "takeList n == take n" $ \nn (xs :: [Int]) ->
+            takeList (toNat nn) xs == take (getNonNegative nn) xs
         ]
     , testGroup
         "dropList"
@@ -122,10 +133,11 @@ tests =
             dropList 10 [1, 2 :: Int] @?= []
         , testCase "dropList empty list" $
             dropList 5 ([] :: [Int]) @?= []
-        , testProperty "dropList n == drop n" $ \(NonNegative n) (xs :: [Int]) ->
-            dropList n xs == drop n xs
-        , testProperty "takeList n xs ++ dropList n xs == xs" $ \(NonNegative n) (xs :: [Int]) ->
-            takeList n xs ++ dropList n xs == xs
+        , testProperty "dropList n == drop n" $ \nn (xs :: [Int]) ->
+            dropList (toNat nn) xs == drop (getNonNegative nn) xs
+        , testProperty "takeList n xs ++ dropList n xs == xs" $ \nn (xs :: [Int]) ->
+            let n = toNat nn
+             in takeList n xs ++ dropList n xs == xs
         ]
     , testGroup
         "insertionSort"
@@ -144,6 +156,8 @@ tests =
              in and (zipWith (<=) s (drop 1 s))
         , testProperty "insertionSort preserves length" $ \(xs :: [Int]) ->
             length (insertionSort xs) == length xs
+        , testProperty "insertionSort == Data.List.sort" $ \(xs :: [Int]) ->
+            insertionSort xs == sort xs
         ]
     , testGroup
         "mergeSort"
@@ -162,6 +176,8 @@ tests =
              in and (zipWith (<=) s (drop 1 s))
         , testProperty "mergeSort preserves length" $ \(xs :: [Int]) ->
             length (mergeSort xs) == length xs
+        , testProperty "mergeSort == Data.List.sort" $ \(xs :: [Int]) ->
+            mergeSort xs == sort xs
         , testProperty "insertionSort == mergeSort" $ \(xs :: [Int]) ->
             insertionSort xs == mergeSort xs
         ]
@@ -175,6 +191,8 @@ tests =
             facList 5 @?= 120
         , testCase "facList 10 == 3628800" $
             facList 10 @?= 3628800
+        , testCase "facList 25 does not overflow 64-bit Int" $
+            facList 25 @?= 15511210043330985984000000
         ]
     , testGroup
         "countdown"
@@ -182,10 +200,12 @@ tests =
             countdown 0 @?= []
         , testCase "countdown 3 == [3,2,1]" $
             countdown 3 @?= [3, 2, 1]
-        , testProperty "lenList (countdown n) == n" $ \(NonNegative (n :: Integer)) ->
-            n < 1000 ==> lenList (countdown n) == fromIntegral n
-        , testProperty "countdown is strictly decreasing" $ \(NonNegative (n :: Integer)) ->
-            n < 100 ==> countdown n == [n, n - 1 .. 1]
+        , testProperty "lenList (countdown n) == n" $ \nn ->
+            let n = toNat nn
+             in lenList (countdown n) == getNonNegative nn
+        , testProperty "countdown is strictly decreasing" $ \nn ->
+            let n = toNat nn
+             in countdown n == if n == 0 then [] else [n, n - 1 .. 1]
         ]
     , testGroup
         "prefixes"
@@ -232,16 +252,18 @@ tests =
         ]
     , testGroup
         "chunksOf"
-        [ testCase "chunksOf 2 [1..4]" $
+        [ testCase "chunksOf 0 returns empty" $
+            chunksOf 0 [1, 2, 3 :: Int] @?= []
+        , testCase "chunksOf 2 [1..4]" $
             chunksOf 2 [1, 2, 3, 4 :: Int] @?= [[1, 2], [3, 4]]
         , testCase "chunksOf 3 [1..7] (uneven)" $
             chunksOf 3 [1 .. 7 :: Int] @?= [[1, 2, 3], [4, 5, 6], [7]]
         , testCase "chunksOf n empty" $
             chunksOf 3 ([] :: [Int]) @?= []
-        , testProperty "concat . chunksOf n == id" $ \(Positive n) (xs :: [Int]) ->
-            concat (chunksOf n xs) == xs
-        , testProperty "all chunks have size <= n" $ \(Positive n) (xs :: [Int]) ->
-            all (\c -> length c <= n) (chunksOf n xs)
+        , testProperty "concat . chunksOf n == id" $ \(Positive (n' :: Int)) (xs :: [Int]) ->
+            concat (chunksOf (fromIntegral n') xs) == xs
+        , testProperty "all chunks have size <= n" $ \(Positive (n' :: Int)) (xs :: [Int]) ->
+            all (\c -> length c <= n') (chunksOf (fromIntegral n') xs)
         ]
     , testGroup
         "noRepeats"
@@ -269,14 +291,14 @@ tests =
             plusplus xs ys == xs ++ ys
         ]
     , testGroup
-        "join & sep"
-        [ testCase "join produces tagged list" $
-            join ([1, 2 :: Int], [True, False]) @?= [Left 1, Left 2, Right True, Right False]
-        , testCase "sep splits correctly" $
-            sep [Left 1, Right True, Left 2, Right False :: Either Int Bool] @?= ([1, 2], [True, False])
-        , testCase "sep . join == id" $
-            sep (join ([1, 2 :: Int], [True, False])) @?= ([1, 2], [True, False])
-        , testProperty "sep . join == id (property)" $ \(xs :: [Int]) (ys :: [Bool]) ->
-            sep (join (xs, ys)) == (xs, ys)
+        "joinList & sepList"
+        [ testCase "joinList produces tagged list" $
+            joinList ([1, 2 :: Int], [True, False]) @?= [Left 1, Left 2, Right True, Right False]
+        , testCase "sepList splits correctly" $
+            sepList [Left 1, Right True, Left 2, Right False :: Either Int Bool] @?= ([1, 2], [True, False])
+        , testCase "sepList . joinList == id" $
+            sepList (joinList ([1, 2 :: Int], [True, False])) @?= ([1, 2], [True, False])
+        , testProperty "sepList . joinList == id (property)" $ \(xs :: [Int]) (ys :: [Bool]) ->
+            sepList (joinList (xs, ys)) == (xs, ys)
         ]
     ]

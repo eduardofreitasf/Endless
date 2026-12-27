@@ -1,5 +1,4 @@
 {-# LANGUAGE InstanceSigs #-}
-{-# LANGUAGE NPlusKPatterns #-}
 
 {- |
 Module      : BTree
@@ -19,6 +18,7 @@ module BTree where
 
 import Algebra
 import Data.List (union)
+import Numeric.Natural (Natural)
 import Utils (part)
 
 -- Datatype definition -------------------------------------------------------------
@@ -27,6 +27,7 @@ import Utils (part)
 and a pair of left and right subtrees.
 -}
 data BTree a = Empty | Node (a, (BTree a, BTree a))
+  deriving (Eq, Show)
 
 {- | The constructor of the base functor for binary trees,
 mapping 'Either () (a, (BTree a, BTree a))' to 'BTree a'
@@ -78,7 +79,7 @@ a catamorphism into a single pass. Equivalent to
 @cataBTree f . anaBTree g@, but avoids materialising the intermediate tree.
 -}
 hyloBTree :: (Either () (b, (c, c)) -> c) -> (a -> Either () (b, (a, a))) -> a -> c
-hyloBTree f g = cataBTree f . anaBTree g
+hyloBTree f g = f . recBTree (hyloBTree f g) . g
 
 -- Others --------------------------------------------------------------------------
 
@@ -178,7 +179,7 @@ is the height of the tree.
 balanceDepth :: BTree b -> (Bool, Int)
 balanceDepth = cataBTree g
  where
-  g = (const (True, 1)) \/ (h . (id >< f))
+  g = const (True, 0) \/ (h . (id >< f))
   h (_, ((b1, b2), (d1, d2))) = (b1 && b2 && abs (d1 - d2) <= 1, 1 + max d1 d2)
   f ((b1, d1), (b2, d2)) = ((b1, b2), (d1, d2))
 
@@ -186,14 +187,13 @@ balanceDepth = cataBTree g
 'BTree'. The input @(d, n)@ encodes the direction of the first move @d@
 and the number of discs @n@. The anamorphism @strategy@ builds the
 recursive move tree and the catamorphism @present@ flattens it into the
-ordered sequence of moves, where each move is a @(Bool, Integer)@ pair
+ordered sequence of moves, where each move is a @(Bool, Natural)@ pair
 identifying the disc.
 -}
-hanoi :: (Bool, Integer) -> [(Bool, Integer)]
+hanoi :: (Bool, Natural) -> [(Bool, Natural)]
 hanoi = hyloBTree present strategy
  where
   present = either nil f where f (x, (l, r)) = l ++ [x] ++ r
 
   strategy (_, 0) = i1 ()
-  strategy (d, n + 1) = i2 ((d, n), dup (not d, n))
-  strategy _ = error "Invalid input"
+  strategy (d, n) = i2 ((d, n - 1), dup (not d, n - 1))

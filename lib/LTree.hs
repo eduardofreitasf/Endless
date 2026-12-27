@@ -1,5 +1,3 @@
-{-# LANGUAGE NPlusKPatterns #-}
-
 {- |
 Module      : LTree
 Description : Leaf trees as a datatype with base functor Either a (LTree a, LTree a)
@@ -24,6 +22,7 @@ import Algebra
 or a 'Fork' of two subtrees with no label at the internal node.
 -}
 data LTree a = Leaf a | Fork (LTree a, LTree a)
+  deriving (Eq, Show)
 
 {- | The constructor of the base functor for leaf trees,
 mapping 'Either a (LTree a, LTree a)' to 'LTree a'
@@ -74,7 +73,7 @@ a catamorphism into a single pass. Equivalent to
 @cataLTree f . anaLTree g@, but avoids materialising the intermediate tree.
 -}
 hyloLTree :: (Either b (c, c) -> c) -> (a -> Either b (a, a)) -> a -> c
-hyloLTree f g = cataLTree f . anaLTree g
+hyloLTree f g = f . recLTree (hyloLTree f g) . g
 
 -- Others --------------------------------------------------------------------------
 

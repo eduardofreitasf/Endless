@@ -256,11 +256,11 @@ join = id \/ id
 (!) = const ()
 
 -- | Constant zero. Ignores its argument and returns @0@.
-zero :: a -> Int
+zero :: (Num b) => a -> b
 zero = const 0
 
 -- | Constant one. Ignores its argument and returns @1@.
-one :: a -> Int
+one :: (Num b) => a -> b
 one = const 1
 
 -- | Empty list constructor. Produces the empty list, ignoring its argument.

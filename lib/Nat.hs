@@ -1,5 +1,3 @@
-{-# LANGUAGE NPlusKPatterns #-}
-
 {- |
 Module      : Nat
 Description : Natural numbers as a datatype with base functor Either () a
@@ -8,10 +6,10 @@ License     : MIT
 Maintainer  : eduardof.fernandes05@gmail.com
 Stability   : experimental
 
-This module provides combinators for working with the natural numbers,
-viewed through their base functor 'Either () a'. The zero case corresponds
-to the left injection and the successor case to the right injection,
-enabling a point-free, recursion-scheme style of programming.
+This module provides combinators for working with the natural numbers
+('Natural'), viewed through their base functor 'Either () a'. The zero case
+corresponds to the left injection and the successor case to the right
+injection, enabling a total, point-free, recursion-scheme style of programming.
 -}
 module Nat where
 
@@ -28,28 +26,28 @@ import Algebra (
   (/\),
   (\/),
  )
+import Numeric.Natural (Natural)
 
 -- Datatype definition -------------------------------------------------------------
 
--- The natural numbers are represented by Haskell's 'Int' / 'Integral' types.
+-- The natural numbers are represented by Haskell's arbitrary-precision 'Natural' type.
 -- The base functor is 'Either () a', where 'Left ()' represents zero
 -- and 'Right n' represents the predecessor of a successor.
 
 {- | The constructor of the base functor for natural numbers,
-mapping 'Either () a' to 'Int' by sending zero to @0@ and
+mapping 'Either () Natural' to 'Natural' by sending zero to @0@ and
 a predecessor @n@ to @succ n@.
 -}
-inNat :: Either a Int -> Int
+inNat :: Either () Natural -> Natural
 inNat = zero \/ succ
 
 {- | The destructor of the base functor for natural numbers,
-mapping an 'Integral' value to 'Either () a' by sending @0@ to 'Left ()'
-and a successor @n+1@ to 'Right n'.
+mapping a 'Natural' value to 'Either () Natural' by sending @0@ to 'Left ()'
+and a positive @n@ to @Right (n - 1)@. Total on 'Natural'.
 -}
-outNat :: (Integral a) => a -> Either () a
+outNat :: Natural -> Either () Natural
 outNat 0 = i1 ()
-outNat (n + 1) = i2 n
-outNat _ = error "Invalid input"
+outNat n = i2 (n - 1)
 
 -- | The base functor algebra for natural numbers over the shape 'Either () a'.
 baseNat :: p -> (a -> b) -> Either () a -> Either () b
@@ -63,60 +61,63 @@ over the base functor 'Either () a'.
 recNat :: (a -> b) -> Either () a -> Either () b
 recNat f = baseNat id f
 
-{- | The catamorphism for natural numbers, folding an 'Integral' value
+{- | The catamorphism for natural numbers, folding a 'Natural' value
 through its base functor by applying an algebra @g :: Either () b -> b@.
 -}
-cataNat :: (Integral a) => (Either () b -> b) -> a -> b
+cataNat :: (Either () b -> b) -> Natural -> b
 cataNat g = g . recNat (cataNat g) . outNat
 
 {- | The anamorphism for natural numbers, unfolding a seed value
-into an 'Int' via a coalgebra @g :: a -> Either () a@.
+into a 'Natural' via a coalgebra @g :: a -> Either () a@.
 -}
-anaNat :: (a -> Either () a) -> a -> Int
+anaNat :: (a -> Either () a) -> a -> Natural
 anaNat g = inNat . recNat (anaNat g) . g
 
 {- | The hylomorphism for natural numbers, combining an anamorphism
-and a catamorphism into a single pass.
+and a catamorphism into a single deforested pass without materialising
+the intermediate 'Natural'.
 -}
 hyloNat :: (Either () a -> a) -> (b -> Either () b) -> b -> a
-hyloNat f g = cataNat f . anaNat g
+hyloNat f g = f . recNat (hyloNat f g) . g
 
 -- Others --------------------------------------------------------------------------
 
 {- | Applies a function @b@ exactly @n@ times to an initial value @i@.
 Equivalent to iterating a function a fixed number of times.
 -}
-for :: (Integral a) => (b -> b) -> b -> a -> b
+for :: (b -> b) -> b -> Natural -> b
 for b i = cataNat (const i \/ b)
 
 -- | Adds @a@ to a natural number @n@ by iterating 'succ' @n@ times.
-addition :: (Integral a, Enum b) => b -> a -> b
+addition :: (Enum b) => b -> Natural -> b
 addition a = cataNat (const a \/ succ)
 
 -- | Multiplies @a@ by a natural number @n@ by iterating addition @n@ times.
-multiplication :: (Integral a) => Int -> a -> Int
+multiplication :: Natural -> Natural -> Natural
 multiplication a = cataNat (zero \/ (a +))
 
 -- | Raises @a@ to the power of a natural number @n@ by iterating multiplication @n@ times.
-exp :: (Integral a) => Int -> a -> Int
+exp :: Natural -> Natural -> Natural
 exp a = cataNat (one \/ (a *))
 
 {- | Computes the square of a natural number using a catamorphism that
 simultaneously tracks the accumulated square and the current step value.
 -}
-squareOf :: Integer -> Int
+squareOf :: Natural -> Natural
 squareOf = p1 . cataNat ((zero \/ add) /\ (one \/ ((2 +) . p2)))
 
 {- | Computes the factorial of a natural number using a catamorphism that
 simultaneously tracks the accumulated product and the current counter.
 -}
-facNat :: Integer -> Int
+facNat :: Natural -> Natural
 facNat = p1 . cataNat ((one \/ mul) /\ (one \/ (succ . p2)))
 
-{- | Integer division. Divides the first argument by the second by counting
-how many times the divisor fits into the dividend.
+{- | Integer division on natural numbers. Divides the first argument by the
+second by counting how many times the divisor fits into the dividend.
+
+Precondition: the divisor must be strictly positive (@b > 0@).
 -}
-idiv :: Integer -> Integer -> Int
+idiv :: Natural -> Natural -> Natural
 idiv = flip aux
  where
   aux x = anaNat (divide x)
@@ -128,7 +129,7 @@ idiv = flip aux
 @n@ times, where @n@ is the length of the list.
 -}
 bubbleSort :: (Ord a) => [a] -> [a]
-bubbleSort xs = for bubble xs (length xs)
+bubbleSort xs = for bubble xs (fromIntegral (length xs))
  where
   bubble (h : y : t)
     | h > y = y : bubble (h : t)
@@ -138,11 +139,11 @@ bubbleSort xs = for bubble xs (length xs)
 {- | Computes the @n@-th Fibonacci number using a catamorphism that
 simultaneously tracks two consecutive Fibonacci values.
 -}
-fibNat :: Integer -> Int
+fibNat :: Natural -> Natural
 fibNat = p2 . cataNat ((one \/ add) /\ (one \/ p1))
 
 {- | Replicates the application of a function @f@ exactly @n@ times,
 returning the composition of @f@ with itself @n@ times.
 -}
-replicate :: (Integral a1) => (a2 -> a2) -> a1 -> a2 -> a2
+replicate :: (a -> a) -> Natural -> a -> a
 replicate f = cataNat (const id \/ (f .))
