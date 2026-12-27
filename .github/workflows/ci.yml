@@ -95,6 +95,7 @@ jobs:
             texlive-pictures \
             texlive-science \
             texlive-fonts-recommended \
+            texlive-fonts-extra \
             lmodern
 
       - name: Build report PDF
