@@ -1,5 +1,3 @@
-{-# LANGUAGE NPlusKPatterns #-}
-
 {- |
 Module      : Maybe
 Description : Maybe as a datatype with base functor Either () a
@@ -57,9 +55,9 @@ anaMaybe g = inMaybe . recMaybe (anaMaybe g) . g
 cataMaybe :: (Either () a -> b) -> Maybe a -> b
 cataMaybe g = g . recMaybe (cataMaybe g) . outMaybe
 
--- | The hylomorphism for 'Maybe', combining an anamorphism and a catamorphism.
+-- | The hylomorphism for 'Maybe', combining an anamorphism and a catamorphism without materialising the intermediate value.
 hyloMaybe :: (Either () a -> d) -> (c -> Either () a) -> c -> d
-hyloMaybe f g = cataMaybe f . anaMaybe g
+hyloMaybe f g = f . recMaybe (hyloMaybe f g) . g
 
 -- Others --------------------------------------------------------------------------
 

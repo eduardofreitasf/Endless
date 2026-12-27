@@ -1,5 +1,3 @@
-{-# LANGUAGE NPlusKPatterns #-}
-
 {- |
 Module      : List
 Description : Lists as a datatype with base functor Either () (a, [a])
@@ -18,6 +16,7 @@ module List where
 import Algebra
 import LTree (hyloLTree)
 import Nat (for, outNat)
+import Numeric.Natural (Natural)
 
 -- Datatype definition -------------------------------------------------------------
 
@@ -66,10 +65,10 @@ cataList :: (Either () (a, d) -> d) -> [a] -> d
 cataList g = g . recList (cataList g) . outList
 
 {- | The hylomorphism for lists, combining an anamorphism and a catamorphism
-into a single pass.
+into a single deforested pass without materialising the intermediate list.
 -}
 hyloList :: (Either () (b, c) -> c) -> (a -> Either () (b, a)) -> a -> c
-hyloList f g = cataList f . anaList g
+hyloList f g = f . recList (hyloList f g) . g
 
 -- Others --------------------------------------------------------------------------
 
@@ -77,11 +76,13 @@ hyloList f g = cataList f . anaList g
 foldrList :: (a -> b -> b) -> b -> [a] -> b
 foldrList f i = cataList (const i \/ uncurry f)
 
-{- | Left fold over a list. Equivalent to 'foldl', expressed as a catamorphism.
-Note: not tail-recursive due to the catamorphism structure.
+{- | Left fold over a list, expressed as a catamorphism using an exponential
+algebra @(b -> b)@. Equivalent to 'Prelude.foldl'.
 -}
 foldlList :: (b -> a -> b) -> b -> [a] -> b
-foldlList f i = cataList (const i \/ uncurry f . swap)
+foldlList f i xs = cataList (const id \/ step) xs i
+ where
+  step (a, k) acc = k (f acc a)
 
 {- | Computes the length of a list as a catamorphism,
 counting each cons cell.
@@ -137,30 +138,29 @@ mergeSort xs = hyloLTree (either singl merge) split xs
 {- | Takes the first @n@ elements of a list, expressed as an anamorphism
 that stops when either the count reaches zero or the list is exhausted.
 -}
-takeList :: Int -> [a] -> [a]
+takeList :: Natural -> [a] -> [a]
 takeList = curry aux
  where
   aux = anaList divide
   divide (0, _) = i1 ()
   divide (_, []) = i1 ()
-  divide (n + 1, h : t) = i2 (h, (n, t))
-  divide (_, _) = error "Invalid input"
+  divide (n, h : t) = i2 (h, (n - 1, t))
 
 -- | Drops the first @n@ elements of a list.
-dropList :: Int -> [a] -> [a]
-dropList n xs = for ((nil \/ p2) . outList) xs (max 0 n)
+dropList :: Natural -> [a] -> [a]
+dropList n xs = for ((nil \/ p2) . outList) xs n
 
 {- | Computes the factorial of a natural number as a list hylomorphism:
 the coalgebra unfolds @n@ into the list @[n, n-1, .., 1]@ and the
 algebra folds it by multiplying all elements.
 -}
-facList :: Integer -> Integer
-facList = hyloList (const 1 \/ mul) ((id -|- (succ /\ id)) . outNat)
+facList :: Natural -> Natural
+facList = hyloList (one \/ mul) ((id -|- (succ /\ id)) . outNat)
 
 {- | Produces the countdown list @[n, n-1, .., 1]@ from a natural number,
 expressed as an anamorphism driven by the 'outNat' coalgebra.
 -}
-countdown :: Integer -> [Integer]
+countdown :: Natural -> [Natural]
 countdown = anaList ((id -|- (succ /\ id)) . outNat)
 
 {- | Computes all prefixes of a list, ordered from shortest to longest.
@@ -186,14 +186,16 @@ diff = flip aux
   aux l = cataList (nil \/ g l)
   g x (h, l) = if h `elem` x then l else h : l
 
-{- | Splits a list into chunks of size @n@. The last chunk may be shorter
-if the list length is not a multiple of @n@.
+{- | Splits a list into chunks of size @n@. Returns @[]@ when @n == 0@ or the
+input list is empty. The last chunk may be shorter if the list length is not
+a multiple of @n@.
 -}
-chunksOf :: Int -> [a] -> [[a]]
+chunksOf :: Natural -> [a] -> [[a]]
 chunksOf n = anaList (aux n)
  where
+  aux 0 _ = i1 ()
   aux _ [] = i1 ()
-  aux t x = i2 (splitAt t x)
+  aux t x = i2 (splitAt (fromIntegral t) x)
 
 {- | Checks whether a list contains no repeated elements.
 Uses a product catamorphism that simultaneously accumulates the visited
@@ -212,18 +214,18 @@ Equivalent to @('++')@.
 plusplus :: [a] -> [a] -> [a]
 plusplus = cataList (const id \/ uncurry (.)) . fmap (:)
 
-{- | Interleaves two lists into a single list of 'Either' values,
+{- | Combines two lists into a single list of 'Either' values,
 tagging elements from the first list with 'Left' and from the second with 'Right'.
 -}
-join :: ([a], [b]) -> [Either a b]
-join (a, b) = fmap i1 a ++ fmap i2 b
+joinList :: ([a], [b]) -> [Either a b]
+joinList (a, b) = fmap i1 a ++ fmap i2 b
 
 {- | Separates a list of 'Either' values into a pair of lists,
 collecting 'Left' values on the left and 'Right' values on the right.
-Inverse of 'join'.
+Inverse of 'joinList'.
 -}
-sep :: [Either a b] -> ([a], [b])
-sep = cataList ((const ([], [])) \/ aux)
+sepList :: [Either a b] -> ([a], [b])
+sepList = cataList ((const ([], [])) \/ aux)
  where
   aux (x, (l, r)) = case x of
     Left a -> (a : l, r)
