@@ -44,8 +44,9 @@ jobs:
         run: |
           cabal update
           cabal haddock --haddock-for-hackage
-          HADDOCK_DIR=$(find dist-newstyle -type d -path "*/doc/html/Endless" | head -n 1)
-          tar -czf endless-haddock.tar.gz -C "$HADDOCK_DIR" .
+          HADDOCK_TAR=$(find dist-newstyle -maxdepth 1 -name "Endless-*-docs.tar.gz" | head -n 1)
+          test -n "$HADDOCK_TAR"
+          cp "$HADDOCK_TAR" endless-haddock.tar.gz
 
       - name: Install lhs2TeX
         run: |
