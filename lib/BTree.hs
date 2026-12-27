@@ -196,3 +196,4 @@ hanoi = hyloBTree present strategy
 
   strategy (_, 0) = i1 ()
   strategy (d, n + 1) = i2 ((d, n), dup (not d, n))
+  strategy _ = error "Invalid input"

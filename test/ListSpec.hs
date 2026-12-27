@@ -2,7 +2,6 @@
 
 module ListSpec (tests) where
 
-import Algebra hiding (join)
 import List
 import Test.Tasty
 import Test.Tasty.HUnit
@@ -92,11 +91,11 @@ tests =
     , testGroup
         "lookUpList"
         [ testCase "lookUpList found" $
-            lookUpList 'b' [('a', 1), ('b', 2), ('c', 3)] @?= Just 2
+            lookUpList 'b' [('a', 1), ('b', 2), ('c', 3 :: Int)] @?= Just 2
         , testCase "lookUpList first match" $
-            lookUpList 'a' [('a', 1), ('a', 99)] @?= Just 1
+            lookUpList 'a' [('a', 1), ('a', 99 :: Int)] @?= Just 1
         , testCase "lookUpList not found" $
-            lookUpList 'z' [('a', 1), ('b', 2)] @?= Nothing
+            lookUpList 'z' [('a', 1), ('b', 2 :: Int)] @?= Nothing
         , testCase "lookUpList empty" $
             lookUpList (0 :: Int) [] @?= (Nothing :: Maybe Int)
         ]
@@ -142,7 +141,7 @@ tests =
             insertionSort [3, 1, 4, 1, 5 :: Int] @?= [1, 1, 3, 4, 5]
         , testProperty "insertionSort result is sorted" $ \(xs :: [Int]) ->
             let s = insertionSort xs
-             in and (zipWith (<=) s (tail s)) || length s <= 1
+             in and (zipWith (<=) s (drop 1 s))
         , testProperty "insertionSort preserves length" $ \(xs :: [Int]) ->
             length (insertionSort xs) == length xs
         ]
@@ -160,7 +159,7 @@ tests =
             mergeSort [3, 1, 4, 1, 5 :: Int] @?= [1, 1, 3, 4, 5]
         , testProperty "mergeSort result is sorted" $ \(xs :: [Int]) ->
             let s = mergeSort xs
-             in and (zipWith (<=) s (tail s)) || length s <= 1
+             in and (zipWith (<=) s (drop 1 s))
         , testProperty "mergeSort preserves length" $ \(xs :: [Int]) ->
             length (mergeSort xs) == length xs
         , testProperty "insertionSort == mergeSort" $ \(xs :: [Int]) ->
@@ -195,7 +194,7 @@ tests =
         , testCase "prefixes [1,2,3]" $
             prefixes [1, 2, 3 :: Int] @?= [[], [1], [1, 2], [1, 2, 3]]
         , testProperty "first prefix is always []" $ \(xs :: [Int]) ->
-            head (prefixes xs) == []
+            take 1 (prefixes xs) == [[]]
         , testProperty "last prefix is the list itself" $ \(xs :: [Int]) ->
             last (prefixes xs) == xs
         , testProperty "number of prefixes == length + 1" $ \(xs :: [Int]) ->
@@ -210,7 +209,7 @@ tests =
         , testCase "suffixes [1,2,3]" $
             suffixes [1, 2, 3 :: Int] @?= [[1, 2, 3], [2, 3], [3]]
         , testProperty "first suffix is the list itself" $ \(NonEmpty (xs :: [Int])) ->
-            head (suffixes xs) == xs
+            take 1 (suffixes xs) == [xs]
         , testProperty "number of suffixes == length" $ \(xs :: [Int]) ->
             length (suffixes xs) == length xs
         , testProperty "suffixes are all suffixes of the original" $ \(xs :: [Int]) ->

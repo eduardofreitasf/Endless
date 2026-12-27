@@ -137,8 +137,7 @@ tests =
         , testProperty "bubbleSort result is sorted" $
             \(xs :: [Int]) ->
               let sorted = bubbleSort xs
-               in and (zipWith (<=) sorted (tail sorted))
-                    || length sorted <= 1
+               in and (zipWith (<=) sorted (drop 1 sorted))
         , testProperty "bubbleSort preserves length" $
             \(xs :: [Int]) ->
               length (bubbleSort xs) == length xs
