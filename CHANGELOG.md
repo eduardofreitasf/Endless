@@ -6,6 +6,13 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html)
 and Conventional Commits.
 
+## [0.3.1](https://github.com/eduardofreitasf/Endless/compare/v0.3.0...v0.3.1) (2026-12-27)
+
+
+### Bug Fixes
+
+* **release:** copy cabal-generated Haddock tarball in release.yml ([1bb1b01](https://github.com/eduardofreitasf/Endless/commit/1bb1b011f137631f2c49ff9680eacae4e3648623))
+
 ## [0.3.0](https://github.com/eduardofreitasf/Endless/compare/v0.2.0...v0.3.0) (2026-12-27)
 
 

@@ -21,7 +21,7 @@ name:               Endless
 --                  | | +----- non-breaking API additions
 --                  | | | +--- code changes with no API change
 -- x-release-please-start-version
-version:            0.3.0
+version:            0.3.1
 -- x-release-please-end
 
 -- A short (one-line) description of the package.
