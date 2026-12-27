@@ -24,14 +24,14 @@ the structure of every algorithm explicit in its type.
 
 ```
 Endless/
-├── lib/               # Library source modules
-│   ├── Algebra.hs     # Core combinators: products, coproducts, conditionals, while
-│   ├── Utils.hs       # Shared utilities (partition, …)
-|   └── ...            # Other modules (Nat, List, Maybe, BTree, ...)
-├── test/              # Test suite (Tasty + HUnit + QuickCheck)
-├── fourmolu.yaml      # Code formatter configuration
-├── Makefile           # Development task runner
-└── endless.cabal      # Build configuration
+├── lib/Endless/
+│   ├── Algebra.hs          # Core combinators: products, coproducts, conditionals, while
+│   └── Data/               # Algebraic datatypes (Maybe, Nat, List, BTree, LTree)
+├── test/                   # Test suite (Tasty + HUnit + QuickCheck)
+├── docs/                   # Literate Haskell (lhs2TeX + LaTeX) formal report
+├── fourmolu.yaml           # Code formatter configuration
+├── Makefile                # Development task runner
+└── endless.cabal           # Build configuration
 ```
 
 ## Getting Started
@@ -65,6 +65,26 @@ To load the test suite in the REPL directly:
 
 ```bash
 make repl-test
+```
+
+### Run Full Verification
+
+```bash
+make check
+```
+
+### Build Literate Report
+
+Type-check the literate Haskell report against `lib/`:
+
+```bash
+make docs-check
+```
+
+Compile the LaTeX report PDF (`docs/report.pdf`):
+
+```bash
+make docs
 ```
 
 ### Generate Documentation

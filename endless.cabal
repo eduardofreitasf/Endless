@@ -20,13 +20,19 @@ name:               Endless
 -- PVP summary:     +-+------- breaking API changes
 --                  | | +----- non-breaking API additions
 --                  | | | +--- code changes with no API change
-version:            0.1.0.0
+-- x-release-please-start-version
+version:            0.2.0
+-- x-release-please-end
 
 -- A short (one-line) description of the package.
--- synopsis:
+synopsis:           Point-free functional combinators, recursion schemes, and formal proofs
 
 -- A longer description of the package.
--- description:
+description:
+    Endless is a Haskell library and Literate Haskell monograph implementing
+    point-free combinators, algebraic datatypes, and recursion schemes
+    (catamorphisms, anamorphisms, hylomorphisms) in the Algebra of Programming
+    tradition.
 
 -- The license under which the package is released.
 license:            MIT
