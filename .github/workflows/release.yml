@@ -40,6 +40,18 @@ jobs:
           ghc-version: "9.6.7"
           cabal-version: "3.10.3.0"
 
+      - name: Build Haddock documentation
+        run: |
+          cabal update
+          cabal haddock --haddock-for-hackage
+          HADDOCK_DIR=$(find dist-newstyle -type d -path "*/doc/html/Endless" | head -n 1)
+          tar -czf endless-haddock.tar.gz -C "$HADDOCK_DIR" .
+
+      - name: Install lhs2TeX
+        run: |
+          cabal install lhs2tex --install-method=copy --overwrite-policy=always
+          echo "$HOME/.cabal/bin" >> "$GITHUB_PATH"
+
       - name: Install TeX Live packages
         run: |
           sudo apt-get update
@@ -49,20 +61,13 @@ jobs:
             texlive-latex-recommended \
             texlive-pictures \
             texlive-science \
-            texlive-fonts-recommended
+            texlive-fonts-recommended \
+            texlive-fonts-extra \
+            texlive-plain-generic \
+            lmodern
 
-      - name: Build Haddock documentation
-        run: |
-          cabal update
-          cabal haddock --haddock-for-hackage
-          HADDOCK_DIR=$(find dist-newstyle -type d -path "*/doc/html/Endless" | head -n 1)
-          tar -czf endless-haddock.tar.gz -C "$HADDOCK_DIR" .
-
-      - name: Install lhs2TeX and build report PDF
-        run: |
-          cabal install lhs2tex --install-method=copy --overwrite-policy=always
-          export PATH="$HOME/.cabal/bin:$PATH"
-          make -C docs
+      - name: Build report PDF
+        run: make -C docs
 
       - name: Upload assets to GitHub Release
         env:
@@ -72,3 +77,10 @@ jobs:
             docs/report.pdf \
             endless-haddock.tar.gz \
             --clobber
+
+      - name: Mark pre-1.0 releases as prerelease
+        if: startsWith(needs.release-please.outputs.tag_name, 'v0.')
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          gh release edit "${{ needs.release-please.outputs.tag_name }}" --prerelease
