@@ -2,7 +2,7 @@
 
 module AlgebraSpec (tests) where
 
-import Algebra
+import Endless.Algebra
 import Test.Tasty
 import Test.Tasty.HUnit
 import Test.Tasty.QuickCheck hiding ((><))

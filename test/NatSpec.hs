@@ -2,9 +2,9 @@
 
 module NatSpec (tests) where
 
-import Algebra
 import Data.List (sort)
-import Nat
+import Endless.Algebra
+import Endless.Data.Nat
 import Numeric.Natural (Natural)
 import Test.Tasty
 import Test.Tasty.HUnit

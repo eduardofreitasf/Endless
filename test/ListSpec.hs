@@ -3,7 +3,7 @@
 module ListSpec (tests) where
 
 import Data.List (sort)
-import List
+import Endless.Data.List
 import Numeric.Natural (Natural)
 import Test.Tasty
 import Test.Tasty.HUnit
@@ -300,5 +300,15 @@ tests =
             sepList (joinList ([1, 2 :: Int], [True, False])) @?= ([1, 2], [True, False])
         , testProperty "sepList . joinList == id (property)" $ \(xs :: [Int]) (ys :: [Bool]) ->
             sepList (joinList (xs, ys)) == (xs, ys)
+        ]
+    , testGroup
+        "part"
+        [ testCase "part empty" $
+            part even ([] :: [Int]) @?= ([], [])
+        , testCase "part even [1..6]" $
+            part even [1 .. 6 :: Int] @?= ([2, 4, 6], [1, 3, 5])
+        , testProperty "part splits matching and non-matching elements" $
+            \(Fn p :: Fun Int Bool) (xs :: [Int]) ->
+              part p xs == (filter p xs, filter (not . p) xs)
         ]
     ]
