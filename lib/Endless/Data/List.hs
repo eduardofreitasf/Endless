@@ -230,3 +230,14 @@ sepList = cataList ((const ([], [])) \/ aux)
   aux (x, (l, r)) = case x of
     Left a -> (a : l, r)
     Right b -> (l, b : r)
+
+{- | Partition a list according to a predicate, expressed as a catamorphism.
+
+The first component contains elements satisfying the predicate,
+while the second component contains the remaining elements.
+-}
+part :: (a -> Bool) -> [a] -> ([a], [a])
+part p = cataList (const ([], []) \/ cond (p . p1) consLeft consRight)
+ where
+  consLeft (h, (s, l)) = (h : s, l)
+  consRight (h, (s, l)) = (s, h : l)

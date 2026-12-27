@@ -18,8 +18,8 @@ module Endless.Data.BTree where
 
 import Data.List (union)
 import Endless.Algebra
+import Endless.Data.List (part)
 import Numeric.Natural (Natural)
-import Utils (part)
 
 -- Datatype definition -------------------------------------------------------------
 

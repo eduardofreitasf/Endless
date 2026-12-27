@@ -60,7 +60,6 @@ library
 
     -- Modules exported by the library.
     exposed-modules:  Endless.Algebra,
-                      Utils,
                       Endless.Data.Maybe,
                       Endless.Data.Nat,
                       Endless.Data.List,
