@@ -68,6 +68,23 @@ jobs:
           ghc-version: "9.6.7"
           cabal-version: "3.10.3.0"
 
+      - name: Cache lhs2TeX
+        uses: actions/cache@v4
+        with:
+          path: |
+            ~/.cabal/bin/lhs2TeX
+            ~/.cabal/store
+          key: ${{ runner.os }}-lhs2tex-ghc-9.6.7
+
+      - name: Install lhs2TeX
+        run: |
+          export PATH="$HOME/.cabal/bin:$PATH"
+          if ! command -v lhs2TeX >/dev/null 2>&1; then
+            cabal update
+            cabal install lhs2tex --install-method=copy --overwrite-policy=always
+          fi
+          echo "$HOME/.cabal/bin" >> "$GITHUB_PATH"
+
       - name: Install TeX Live packages
         run: |
           sudo apt-get update
@@ -79,22 +96,6 @@ jobs:
             texlive-science \
             texlive-fonts-recommended \
             lmodern
-
-      - name: Cache lhs2TeX
-        uses: actions/cache@v4
-        with:
-          path: |
-            ~/.cabal/bin/lhs2TeX
-            ~/.cabal/store
-          key: ${{ runner.os }}-lhs2tex-ghc-9.6.7
-
-      - name: Install lhs2TeX
-        run: |
-          if ! command -v lhs2TeX >/dev/null 2>&1; then
-            cabal update
-            cabal install lhs2tex --install-method=copy --overwrite-policy=always
-          fi
-          echo "$HOME/.cabal/bin" >> "$GITHUB_PATH"
 
       - name: Build report PDF
         run: make -C docs
