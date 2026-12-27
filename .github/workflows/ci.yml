@@ -77,7 +77,8 @@ jobs:
             texlive-latex-recommended \
             texlive-pictures \
             texlive-science \
-            texlive-fonts-recommended
+            texlive-fonts-recommended \
+            lmodern
 
       - name: Cache lhs2TeX
         uses: actions/cache@v4
