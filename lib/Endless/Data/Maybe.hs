@@ -1,5 +1,5 @@
 {- |
-Module      : Maybe
+Module      : Endless.Data.Maybe
 Description : Maybe as a datatype with base functor Either () a
 Copyright   : (c) 2026 Eduardo Freitas Fernandes
 License     : MIT
@@ -9,9 +9,9 @@ Stability   : experimental
 This module provides simple helpers for working with the standard Maybe
 datatype, viewed through its base functor 'Either () a'.
 -}
-module Maybe where
+module Endless.Data.Maybe where
 
-import Algebra (
+import Endless.Algebra (
   cond,
   false,
   i1,

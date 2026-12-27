@@ -1,5 +1,5 @@
 {- |
-Module      : Nat
+Module      : Endless.Data.Nat
 Description : Natural numbers as a datatype with base functor Either () a
 Copyright   : (c) 2026 Eduardo Freitas Fernandes
 License     : MIT
@@ -11,9 +11,9 @@ This module provides combinators for working with the natural numbers
 corresponds to the left injection and the successor case to the right
 injection, enabling a total, point-free, recursion-scheme style of programming.
 -}
-module Nat where
+module Endless.Data.Nat where
 
-import Algebra (
+import Endless.Algebra (
   add,
   i1,
   i2,

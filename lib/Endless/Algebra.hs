@@ -1,5 +1,5 @@
 {- |
-Module      : Algebra
+Module      : Endless.Algebra
 Description : Core functional combinators for program calculation
 Copyright   : (c) 2026 Eduardo Freitas Fernandes
 License     : MIT
@@ -10,7 +10,7 @@ This module provides a collection of fundamental functional operators
 used throughout the library, exposing the structure of products, coproducts,
 and exponentials.
 -}
-module Algebra (
+module Endless.Algebra (
   -- * Projections and Injections
   p1,
   p2,

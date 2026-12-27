@@ -1,5 +1,5 @@
 {- |
-Module      : List
+Module      : Endless.Data.List
 Description : Lists as a datatype with base functor Either () (a, [a])
 Copyright   : (c) 2026 Eduardo Freitas Fernandes
 License     : MIT
@@ -11,11 +11,11 @@ viewed through its base functor 'Either () (a, [a])'. The empty case
 corresponds to the left injection and the cons case to the right injection,
 enabling a point-free, recursion-scheme style of programming.
 -}
-module List where
+module Endless.Data.List where
 
-import Algebra
-import LTree (hyloLTree)
-import Nat (for, outNat)
+import Endless.Algebra
+import Endless.Data.LTree (hyloLTree)
+import Endless.Data.Nat (for, outNat)
 import Numeric.Natural (Natural)
 
 -- Datatype definition -------------------------------------------------------------

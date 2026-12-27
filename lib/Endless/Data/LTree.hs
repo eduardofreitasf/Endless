@@ -1,5 +1,5 @@
 {- |
-Module      : LTree
+Module      : Endless.Data.LTree
 Description : Leaf trees as a datatype with base functor Either a (LTree a, LTree a)
 Copyright   : (c) 2026 Eduardo Freitas Fernandes
 License     : MIT
@@ -12,9 +12,9 @@ a single value (left injection) and an internal node is an unlabelled fork of
 two subtrees (right injection), enabling recursive program calculation via
 anamorphisms, catamorphisms, and hylomorphisms.
 -}
-module LTree where
+module Endless.Data.LTree where
 
-import Algebra
+import Endless.Algebra
 
 -- Datatype definition -------------------------------------------------------------
 

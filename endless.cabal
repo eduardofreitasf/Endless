@@ -59,13 +59,13 @@ library
     import:           warnings
 
     -- Modules exported by the library.
-    exposed-modules:  Algebra,
+    exposed-modules:  Endless.Algebra,
                       Utils,
-                      Maybe,
-                      Nat,
-                      List,
-                      BTree,
-                      LTree
+                      Endless.Data.Maybe,
+                      Endless.Data.Nat,
+                      Endless.Data.List,
+                      Endless.Data.BTree,
+                      Endless.Data.LTree
 
     -- Modules included in this library but not exported.
     -- other-modules:
