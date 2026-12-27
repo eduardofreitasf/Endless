@@ -6,6 +6,19 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html)
 and Conventional Commits.
 
+## [0.3.0](https://github.com/eduardofreitasf/Endless/compare/v0.2.0...v0.3.0) (2026-12-27)
+
+
+### ⚠ BREAKING CHANGES
+
+* **list:** Utils module is removed; import part from Endless.Data.List instead.
+* **lib:** Top-level modules Algebra, Maybe, Nat, List, BTree, and LTree are moved to Endless.Algebra and Endless.Data.*.
+
+### Code Refactoring
+
+* **lib:** move core and datatype modules under Endless.* ([6122b83](https://github.com/eduardofreitasf/Endless/commit/6122b8320f61d0e5d8bb4f744dbff3adf52caa2d)), closes [#6](https://github.com/eduardofreitasf/Endless/issues/6)
+* **list:** absorb Utils.part via cataList and remove Utils ([9ad90fd](https://github.com/eduardofreitasf/Endless/commit/9ad90fdcc2dcd39a40a8f9dfc89af5f048bdb57b)), closes [#6](https://github.com/eduardofreitasf/Endless/issues/6)
+
 ## [0.2.0](https://github.com/eduardofreitasf/Endless/compare/v0.1.2...v0.2.0) (2026-12-27)
 
 
