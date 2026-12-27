@@ -1,5 +1,5 @@
 {- |
-Module      : List
+Module      : Endless.Data.List
 Description : Lists as a datatype with base functor Either () (a, [a])
 Copyright   : (c) 2026 Eduardo Freitas Fernandes
 License     : MIT
@@ -11,11 +11,11 @@ viewed through its base functor 'Either () (a, [a])'. The empty case
 corresponds to the left injection and the cons case to the right injection,
 enabling a point-free, recursion-scheme style of programming.
 -}
-module List where
+module Endless.Data.List where
 
-import Algebra
-import LTree (hyloLTree)
-import Nat (for, outNat)
+import Endless.Algebra
+import Endless.Data.LTree (hyloLTree)
+import Endless.Data.Nat (for, outNat)
 import Numeric.Natural (Natural)
 
 -- Datatype definition -------------------------------------------------------------
@@ -230,3 +230,14 @@ sepList = cataList ((const ([], [])) \/ aux)
   aux (x, (l, r)) = case x of
     Left a -> (a : l, r)
     Right b -> (l, b : r)
+
+{- | Partition a list according to a predicate, expressed as a catamorphism.
+
+The first component contains elements satisfying the predicate,
+while the second component contains the remaining elements.
+-}
+part :: (a -> Bool) -> [a] -> ([a], [a])
+part p = cataList (const ([], []) \/ cond (p . p1) consLeft consRight)
+ where
+  consLeft (h, (s, l)) = (h : s, l)
+  consRight (h, (s, l)) = (s, h : l)

@@ -1,7 +1,7 @@
 {-# LANGUAGE InstanceSigs #-}
 
 {- |
-Module      : BTree
+Module      : Endless.Data.BTree
 Description : Binary trees as a datatype with base functor Either () (a, (BTree a, BTree a))
 Copyright   : (c) 2026 Eduardo Freitas Fernandes
 License     : MIT
@@ -14,12 +14,12 @@ tree corresponds to the left injection and a node to the right injection,
 enabling recursive program calculation via anamorphisms, catamorphisms,
 and hylomorphisms.
 -}
-module BTree where
+module Endless.Data.BTree where
 
-import Algebra
 import Data.List (union)
+import Endless.Algebra
+import Endless.Data.List (part)
 import Numeric.Natural (Natural)
-import Utils (part)
 
 -- Datatype definition -------------------------------------------------------------
 

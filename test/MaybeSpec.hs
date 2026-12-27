@@ -2,7 +2,7 @@
 
 module MaybeSpec (tests) where
 
-import Maybe
+import Endless.Data.Maybe
 import Test.Tasty
 import Test.Tasty.HUnit
 import Test.Tasty.QuickCheck
