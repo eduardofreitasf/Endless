@@ -6,6 +6,17 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html)
 and Conventional Commits.
 
+## [0.2.0](https://github.com/eduardofreitasf/Endless/compare/v0.1.2...v0.2.0) (2026-12-27)
+
+
+### ⚠ BREAKING CHANGES
+
+* **lib:** Nat and numeric List/BTree signatures now use Numeric.Natural instead of Int/Integer, and List.join/List.sep are renamed to joinList/sepList.
+
+### Bug Fixes
+
+* **lib:** deforest hylo*, fix balanceDepth/foldlList, and use Natural ([0c64c8f](https://github.com/eduardofreitasf/Endless/commit/0c64c8fa60dc7629ba2fbe294ebe030519c7953e)), closes [#5](https://github.com/eduardofreitasf/Endless/issues/5)
+
 ## [0.1.2](https://github.com/eduardofreitasf/Endless/compare/v0.1.1...v0.1.2) (2026-12-27)
 
 
